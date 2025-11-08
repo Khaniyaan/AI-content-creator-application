@@ -1,0 +1,172 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>AI Content Generator</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <h1>✨ AI Content Generator ✨</h1>
+
+  <form method="post" action="/">
+    <label>Prompt:</label><br>
+    <textarea name="prompt" placeholder="Type what you want AI to write..."></textarea><br>
+
+    <h2>🧠 Summarizer</h2>
+<form method="post" action="/summarize">
+  <textarea name="text" placeholder="Paste text to summarize..."></textarea><br>
+  <button type="submit">Summarize</button>
+</form>
+
+    <label>Tone:</label>
+    <select name="tone">
+      <option value="neutral">Neutral</option>
+      <option value="casual">Casual</option>
+      <option value="professional">Professional</option>
+      <option value="fun">Fun</option>
+    </select>
+
+    <label>Style:</label>
+    <select name="style">
+      <option value="blog">Blog</option>
+      <option value="caption">Social Media Caption</option>
+      <option value="email">Email</option>
+    </select>
+
+    <label>Category:</label>
+    <select name="category">
+      <option value="blog">Blog</option>
+      <option value="story">Story</option>
+      <option value="poem">Poem</option>
+      <option value="code">Code</option>
+    </select>
+
+    <label>Length (tokens):</label>
+    <input type="number" name="length" value="120" min="10" max="500"><br><br>
+
+    <button type="submit">Generate</button>
+    <!-- note type="button" so it doesn't reload page -->
+    <button type="button" id="theme-toggle" class="theme-btn">🌙 Toggle Theme</button>
+  </form>
+
+  {% if output %}
+  <h2>🧠 AI Output:</h2>
+  <div class="output" id="output">{{ output }}</div>
+  <button onclick="copyText()">📋 Copy Output</button>
+  <script>
+    function copyText() {
+      let text = document.getElementById("output").innerText;
+      navigator.clipboard.writeText(text);
+      alert("Copied!");
+    }
+  </script>
+  {% endif %}
+
+  <button type="button" onclick="fixGrammar()">✍️ Fix Grammar</button>
+
+<script>
+function fixGrammar() {
+    let text = document.getElementById("output").innerText;
+    if (!text) {
+        alert("No text to fix!");
+        return;
+    }
+    fetch("/fix_grammar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: text })
+    })
+    .then(response => response.text())
+    .then(data => {
+        document.getElementById("output").innerText = data;
+        alert("✅ Grammar fixed!");
+    })
+    .catch(err => alert("Error fixing grammar: " + err));
+}
+</script>
+<script>
+function fixGrammar() {
+    let outputBox = document.getElementById("output");
+    let text = outputBox ? outputBox.innerText.trim() : "";
+
+    if (!text) {
+        alert("⚠️ There’s no text to fix!");
+        return;
+    }
+
+    // Tell the user that it's working
+    outputBox.innerText = "🧠 Fixing grammar... please wait...";
+
+    fetch("/fix_grammar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: text })
+    })
+    .then(response => response.text())
+    .then(data => {
+        // Replace old text with the fixed version
+        outputBox.innerText = data;
+    })
+    .catch(err => {
+        outputBox.innerText = "❌ Error: " + err;
+    });
+}
+</script>
+
+
+  <form method="post" action="/clear">
+    <button type="submit" class="clear-btn">🧹 Clear History</button>
+    <button type="button" class="download-btn" onclick="downloadHistory()">📥 Download History</button>
+  </form>
+
+  <script>
+    function downloadHistory() {
+      fetch('/download')
+        .then(response => response.blob())
+        .then(blob => {
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'history.txt';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        });
+    }
+  </script>
+
+  {% if history %}
+  <h2>📜 Your History:</h2>
+  <div class="history">
+    {% for item in history %}
+      <div class="record">
+        <b>Prompt:</b> {{ item.prompt }}<br>
+        <b>Response:</b> {{ item.response }}<br><hr>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if word_count %}
+  <p style="color: gray;">🧮 Word Count: {{ word_count }}</p>
+  {% endif %}
+
+  <!-- 🌙 Theme Toggle Script -->
+<script>
+const themeButton = document.getElementById('theme-toggle');
+
+themeButton.addEventListener('click', function (event) {
+  event.preventDefault(); // stop form reload
+
+  document.body.classList.toggle('dark');
+
+  if (document.body.classList.contains('dark')) {
+    themeButton.textContent = '☀️ Light Mode';
+  } else {
+    themeButton.textContent = '🌙 Dark Mode';
+  }
+});
+</script>
+
+</body>
+</html>

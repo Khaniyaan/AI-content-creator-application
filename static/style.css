@@ -1,0 +1,90 @@
+/* ---------- General Styling ---------- */
+body {
+  font-family: Arial, sans-serif;
+  max-width: 900px;
+  margin: 40px auto;
+  background: #f9fafb;
+  color: #000;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+h1 {
+  color: #2563EB;
+  text-align: center;
+}
+
+textarea {
+  width: 100%;
+  height: 100px;
+  margin-top: 8px;
+}
+
+button {
+  padding: 10px 20px;
+  background: #2563EB;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover { background: #1D4ED8; }
+
+.output, .history {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+
+.record { margin-bottom: 10px; }
+
+.clear-btn {
+  background-color: #dc2626;
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.clear-btn:hover { background-color: #b91c1c; }
+
+.download-btn {
+  background-color: #059669;
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.download-btn:hover { background-color: #047857; }
+
+/* ---------- 🌙 Dark Mode ---------- */
+body.dark {
+  background: #121212 !important;     /* force dark background */
+  color: #e5e5e5 !important;          /* light text */
+}
+
+body.dark .output,
+body.dark .history {
+  background: #1f1f1f !important;
+  color: #f0f0f0 !important;
+}
+
+body.dark button {
+  background: #333 !important;
+  color: white !important;
+  border: 1px solid #555;
+}
+
+body.dark input,
+body.dark textarea {
+  background: #2b2b2b !important;
+  color: white !important;
+  border: 1px solid #666;
+}
